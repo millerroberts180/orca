@@ -103,21 +103,29 @@ export function SidebarProjectsListSlot({
  * Flex shrink (not a measured budget) keeps the Projects minimum when fixed rows or the window change. */
 export function SidebarBotsSplit({
   projectsCollapsed = false,
+  projectsHidden = false,
+  standalone = false,
   projectsFirst = false,
   children
 }: {
   /** Folded Projects leaves Bots the whole height, with no seam to drag. */
   projectsCollapsed?: boolean
+  projectsHidden?: boolean
+  standalone?: boolean
   projectsFirst?: boolean
   children: React.ReactNode
 }): React.JSX.Element {
   const savedHeight = useAppStoreKey('sidebarBotsHeight')
-  const collapsed = useAppStoreKey('collapsedGroups', (groups) => groups.has(BOTS_GROUP_KEY))
+  const collapsed = useAppStoreKey(
+    'collapsedGroups',
+    (groups) => groups.has(BOTS_GROUP_KEY) && !standalone
+  )
   return (
     <SidebarSectionSplit
       section="bots"
       savedHeight={savedHeight}
       setHeight={appStoreActions.setSidebarBotsHeight}
+      hideDivider={projectsHidden}
       collapsed={collapsed}
       projectsCollapsed={projectsCollapsed}
       projectsFirst={projectsFirst}
@@ -132,6 +140,7 @@ export function SidebarSectionSplit({
   savedHeight,
   setHeight,
   collapsed,
+  hideDivider = false,
   projectsCollapsed = false,
   projectsFirst,
   children
@@ -140,6 +149,7 @@ export function SidebarSectionSplit({
   savedHeight: number | null
   setHeight: (height: number | null) => void
   collapsed: boolean
+  hideDivider?: boolean
   projectsCollapsed?: boolean
   projectsFirst: boolean
   children: React.ReactNode
@@ -231,7 +241,7 @@ export function SidebarSectionSplit({
         'relative flex min-h-12 flex-col border-worktree-sidebar-section-divider pb-2',
         threads && !collapsed && 'min-h-28',
         threads && projectsFirst && 'mt-auto',
-        projectsFirst ? 'scroll-mt-1 border-t' : 'scroll-mb-1 border-b',
+        !hideDivider && (projectsFirst ? 'scroll-mt-1 border-t' : 'scroll-mb-1 border-b'),
         'has-[>:where([role=status]:not(:empty))]:min-h-22',
         'has-[[data-bot-sidebar-search=single-row]]:min-h-34 has-[[data-bot-sidebar-search=multiple-rows]]:min-h-47',
         fillsSidebar ? 'flex-1' : threads ? 'max-h-[35%]' : 'max-h-[40%]'
